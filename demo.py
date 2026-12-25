@@ -2,12 +2,16 @@ import runpy
 import sqlite3
 
 db = sqlite3.connect("kasa.db")
-db.execute(
-    "CREATE TABLE IF NOT EXISTS hareket "
-    "(id INTEGER PRIMARY KEY, tarih TEXT, aciklama TEXT, tutar REAL)"
-)
-if db.execute("SELECT COUNT(*) FROM hareket").fetchone()[0] == 0:
+ilk_acilis = db.execute(
+    "SELECT name FROM sqlite_master WHERE name = 'hareket'"
+).fetchone() is None
+
+if ilk_acilis:
     with db:
+        db.execute(
+            "CREATE TABLE hareket "
+            "(id INTEGER PRIMARY KEY, tarih TEXT, aciklama TEXT, tutar REAL)"
+        )
         db.executemany(
             "INSERT INTO hareket (tarih, aciklama, tutar) VALUES (?, ?, ?)",
             [
